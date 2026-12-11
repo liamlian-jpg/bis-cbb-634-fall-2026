@@ -44,6 +44,12 @@ python server.py --prepare-only
 
 Python dependencies are installed locally in `.venv`. Plotly.js **3.1.0** and Bootstrap **5.3.3** are loaded from public CDNs; the browser also requests Plotly geographic topology. Thus cached data startup is offline-capable, but the default frontend still needs internet access. For a fully offline installation, vendor those frontend assets and Plotly's geographic topology locally and update the template/Plotly configuration.
 
+## Dashboard overview
+
+![Full dashboard overview](screenshots/overview.jpg)
+
+The running dashboard brings together metric and date controls, the county choropleth with state borders, New Haven County's comparison with Connecticut, and the five most similar county trajectories. This overview shows cases as total counts over the full historical date range.
+
 ## Files
 
 ```text
