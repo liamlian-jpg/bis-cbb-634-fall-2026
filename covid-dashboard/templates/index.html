@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore historical US COVID-19 county data, compare county and state trends, and discover similar trajectories.">
+  <title>COVID Atlas · Historical county explorer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236341b9'/%3E%3Cpath d='M8 16h16M16 8v16' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <script defer src="https://cdn.plot.ly/plotly-3.1.0.min.js"></script>
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container-fluid page-width d-flex align-items-center justify-content-between gap-3">
+      <a class="brand" href="/" aria-label="COVID Atlas home"><span class="brand-mark" aria-hidden="true">✳</span> COVID <strong>ATLAS</strong></a>
+      <span class="archive-badge"><span class="status-dot"></span> HISTORICAL ARCHIVE</span>
+    </div>
+  </header>
+  <main class="container-fluid page-width">
+    <section class="intro row align-items-end gy-3">
+      <div class="col-lg-8">
+        <p class="eyebrow">PUBLIC HEALTH / UNITED STATES</p>
+        <h1>A national story.<br><span>A local perspective.</span></h1>
+        <p class="intro-copy">Explore the pandemic county by county. Compare local patterns with state trends, and find places that experienced similar waves.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end pb-1">
+        <div class="coverage-label">SOURCE COVERAGE</div>
+        <div class="coverage-value">{{ metadata.start_date }} <span>→</span> {{ metadata.end_date }}</div>
+        <div class="muted-small">Archived observations · not a live surveillance feed</div>
+      </div>
+    </section>
+
+    <noscript><div class="alert alert-warning">Enable JavaScript to use the interactive dashboard.</div></noscript>
+    <div id="global-error" class="alert alert-danger d-none" role="alert"></div>
+    <form id="filters" class="card filter-card" aria-label="Dashboard filters">
+      <div class="row g-3 align-items-end">
+        <div class="col-6 col-lg-2"><label for="metric" class="form-label">Measure</label>
+          <select id="metric" class="form-select"><option value="cases">Cases</option><option value="deaths">Deaths</option></select></div>
+        <div class="col-6 col-lg-3"><label for="scale" class="form-label">Compare by</label>
+          <select id="scale" class="form-select"><option value="count">Total counts</option><option value="per100k">Per 100,000 population</option></select></div>
+        <div class="col-6 col-lg-2"><label for="start" class="form-label">Start date</label>
+          <input id="start" type="date" class="form-control" required min="{{ metadata.start_date }}" max="{{ metadata.end_date }}" value="{{ metadata.start_date }}"></div>
+        <div class="col-6 col-lg-2"><label for="end" class="form-label">End date</label>
+          <input id="end" type="date" class="form-control" required min="{{ metadata.start_date }}" max="{{ metadata.end_date }}" value="{{ metadata.end_date }}"></div>
+        <div class="col-12 col-lg-3 d-flex gap-2"><button type="submit" class="btn btn-primary flex-grow-1">Apply filters <span aria-hidden="true">↗</span></button><button id="reset-filters" type="button" class="btn btn-outline-secondary">Reset</button></div>
+      </div>
+      <p class="filter-help mb-0">Map values are net reported cases or deaths within the inclusive date range. Dates also filter the trends and similarity analysis.</p>
+    </form>
+
+    <div class="summary-strip row g-0" aria-live="polite">
+      <div class="col-6 col-md-3 summary-item"><span class="summary-label" id="total-label">MAPPED CASES IN RANGE</span><strong id="total-count">—</strong></div>
+      <div class="col-6 col-md-3 summary-item"><span class="summary-label">COUNTIES WITH VALUES</span><strong id="mapped-count">—</strong></div>
+      <div class="col-6 col-md-3 summary-item"><span class="summary-label">SELECTED POPULATION</span><strong id="population-count">—</strong></div>
+      <div class="col-6 col-md-3 summary-item"><span class="summary-label">SELECTED FIPS</span><strong id="selected-fips">09009</strong></div>
+    </div>
+
+    <section class="card map-card" aria-labelledby="map-title">
+      <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div><p class="eyebrow mb-1">01 / GEOGRAPHIC OVERVIEW</p><h2 id="map-title">The county landscape</h2><p id="map-subtitle" class="panel-subtitle">Loading historical data…</p></div>
+        <span class="hint-pill">Click a county to explore ↓</span>
+      </div>
+      <div class="chart-wrapper"><div id="map" class="map-chart" role="img" aria-label="Interactive US county choropleth. Use county search below as a keyboard alternative."></div><div id="map-status" class="panel-status" role="status">Loading map…</div></div>
+      <div class="map-footnote"><span class="note-dot" aria-hidden="true"></span> NYC is reported by NYTimes as one combined jurisdiction without a county FIPS. Its five boroughs are not allocated on this map; NYC is included in New York’s state comparison. Unavailable values are gray.</div>
+    </section>
+
+    <div class="selection-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div><span class="eyebrow">EXPLORE A COMMUNITY</span><h2 id="selected-title">New Haven County, Connecticut</h2></div>
+      <form id="county-form" class="county-search"><label for="county-search" class="visually-hidden">Find a county or FIPS code</label><input id="county-search" class="form-control" list="county-options" placeholder="Find a county or enter FIPS…" autocomplete="off"><datalist id="county-options"></datalist><button class="btn btn-outline-secondary" type="submit">Explore</button></form>
+    </div>
+
+    <div class="row g-4 mb-4 align-items-stretch">
+      <section class="col-xl-8" aria-labelledby="trend-title"><div class="card h-100">
+        <div class="panel-header"><p class="eyebrow mb-1">02 / COUNTY & STATE</p><div class="d-flex flex-wrap align-items-center justify-content-between gap-3"><h2 id="trend-title">Following the waves</h2><label class="visually-hidden" for="mode">Time series mode</label><select id="mode" class="form-select mode-select"><option value="daily">Daily new · 7-day average</option><option value="cumulative">Cumulative totals</option></select></div><p id="trend-subtitle" class="panel-subtitle">County on the left axis · state on the right axis</p></div>
+        <div class="chart-wrapper"><div id="timeseries" class="trend-chart" role="img" aria-label="County and state time series with separately labeled y axes"></div><div id="trend-status" class="panel-status" role="status">Loading trends…</div></div>
+        <p class="chart-note">Axes use different scales: compare timing and shape, not line heights. State totals sum all NYTimes jurisdictions, including unassigned reports. Negative daily values are retained reporting corrections.</p>
+      </div></section>
+      <section class="col-xl-4" aria-labelledby="similar-title"><div class="card h-100 similar-card">
+        <div class="panel-header"><p class="eyebrow mb-1">03 / SHARED PATTERNS</p><h2 id="similar-title">Top 5 most similar counties</h2><p class="panel-subtitle">Places with a similar rhythm of reported cases.</p></div>
+        <div id="similar-status" class="inline-status" role="status">Comparing trajectories…</div>
+        <ol id="similar-list" class="similar-list" aria-live="polite"></ol>
+        <div class="similar-explanation"><strong>What does the score mean?</strong><p>Pearson’s <em>r</em> compares the shape of 7-day average daily cases per 100,000 on the same dates. A score near +1 means closely aligned waves; it does not mean equal disease burden or causation.</p><p class="mb-0">Always uses cases and the selected dates, regardless of chart mode. Negative revisions are clipped for this analysis only. Requires ≥30 and ≥80% overlapping days; constant curves are excluded.</p></div>
+      </div></section>
+    </div>
+
+    <details class="methodology"><summary>About the data & methods</summary><div class="row g-4 pt-3"><div class="col-md-6"><h3>Read the map as reported change</h3><p>Each value is the last cumulative count on or before the end date minus the last count before the start date. A county with no earlier report uses a zero baseline; a county with no end observation is unavailable. Hover to see the last reporting date. Negative totals can reflect retrospective corrections.</p><p>Cumulative trend lines remain lifetime totals, even when a shorter date window is selected. Daily curves use a trailing seven-day mean computed before filtering the dates.</p></div><div class="col-md-6"><h3>Boundaries and denominators</h3><p>Names follow the supplied GeoJSON’s historical geographic units, including parishes, boroughs, census areas, and independent cities. Population rates use fixed estimates from the JHU lookup, not changing annual denominators. Missing or nonpositive populations produce unavailable rates.</p><p>Internal reporting gaps carry the previous total forward; no time series values are extrapolated past a county’s last observation. Some territories or unmatched historical units may not appear in the US map projection; use county search for available histories.</p></div></div></details>
+  </main>
+  <footer class="footer"><div class="container-fluid page-width"><div class="row gy-3"><div class="col-md-4"><a class="brand" href="/">COVID <strong>ATLAS</strong></a><p class="mt-2 mb-0">Historical data. Local context.</p></div><div class="col-md-8"><p class="footer-heading">BUILT ON OPEN DATA</p><p class="mb-2">COVID-19 reports: <a href="https://github.com/nytimes/covid-19-data" target="_blank" rel="noopener">The New York Times</a> · County boundaries: <a href="https://github.com/plotly/datasets/blob/master/geojson-counties-fips.json" target="_blank" rel="noopener">Plotly GeoJSON repository</a> · Population: <a href="https://github.com/CSSEGISandData/COVID-19" target="_blank" rel="noopener">Johns Hopkins CSSE</a> / <a href="https://www.census.gov/" target="_blank" rel="noopener">US Census</a>.</p><p class="mb-0">Historical exploratory tool. Reporting practices, geographic changes, and revisions affect comparisons.</p></div></div></div></footer>
+</body>
+</html>

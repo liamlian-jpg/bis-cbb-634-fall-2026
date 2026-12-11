@@ -14,6 +14,7 @@
 - [Studio 6 — Calculus and iterative algorithms](calculus-iterative-exercises/README.md)
 - [Studio 7 — Dynamic Programming](dynamic-programming/README.md)
 - [Studio 8 — Parallel Programming: Merge Sort](parallel-programming/README.md)
+- [Studio 9 — Flask and Plotly: COVID Atlas](covid-dashboard/README.md)
 
 ## Organization
 
@@ -32,3 +33,5 @@ Studio 6 uses the `calculus-iterative-exercises/` folder for a custom Explicit E
 Studio 7 uses the `dynamic-programming/` folder for forward and reverse DAG sweeps, co-optimal pathway counts, and bottleneck identification in the synthetic EGFR-to-MYC network. It includes the executed notebook, Python scripts, network figures, saved results, validation tests, and a README with analytical answers, design choices, and AI assistance. The original Canvas PDF and input CSV remain local.
 
 Studio 8 uses the `parallel-programming/` folder for fixed-pool Merge Sort, correctness tests, and the 2/4/6/8-worker benchmark through ten million elements. It includes raw timings, summary statistics, a log-log scaling chart, and README analyses of crossover sizes, Amdahl's Law, and distributed-memory trade-offs. Supplementary phase profiling includes instrumented timings, transfer controls, and a separate report. The original assignment remains local; the main benchmark analysis uses the expanded experiment, with the earlier published run retained separately.
+
+Studio 9 uses the `covid-dashboard/` folder for an interactive Flask/Plotly COVID-19 archive explorer. It includes county maps, county-versus-state time series, geographic naming, population/date controls, Pearson trajectory similarity, regression tests, and running-app screenshots. Source downloads, SQLite/cache files, the virtual environment, and course PDFs remain local.
