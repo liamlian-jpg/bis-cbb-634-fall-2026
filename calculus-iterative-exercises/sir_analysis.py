@@ -32,6 +32,23 @@ def peak(data):
     return row.t, row.I
 
 
+def max_population_error(data):
+    """Return the largest absolute error in S + I + R = N."""
+    total = data[["S", "I", "R"]].sum(axis=1)
+    return float(np.max(np.abs(total - N)))
+
+
+def check_population_conservation(data, label):
+    """Fail loudly if numerical integration changes the fixed population."""
+    error = max_population_error(data)
+    tolerance = 1e-10 * max(1.0, N)
+    if error > tolerance:
+        raise AssertionError(
+            f"{label}: population conservation error {error:g} exceeds {tolerance:g}"
+        )
+    return error
+
+
 def save(fig, name):
     fig.savefig(ROOT / name, dpi=145, bbox_inches="tight")
     plt.close(fig)
@@ -74,8 +91,11 @@ def heatmap(grid, metric, title, unit, filename, cmap):
 
 def main():
     reference = epidemic(BETA, GAMMA, REFERENCE_DT)
+    reference_error = check_population_conservation(reference, "reference")
     ref_t, ref_i = peak(reference)
     curves = {dt: epidemic(BETA, GAMMA, dt) for dt in STEPS}
+    for dt, curve in curves.items():
+        check_population_conservation(curve, f"dt={dt:g}")
     rows = []
     for dt, curve in curves.items():
         t, i = peak(curve)
@@ -99,18 +119,24 @@ def main():
     curve_figure(curves, baseline, step)
 
     rows = []
+    grid_errors = []
     for beta in np.round(np.linspace(.20, .50, 13), 4):
         for gamma in np.round(np.linspace(.06, .14, 9), 4):
             result = epidemic(beta, gamma, step)
+            grid_errors.append(
+                check_population_conservation(result, f"beta={beta:g}, gamma={gamma:g}")
+            )
             t, i = peak(result)
             rows.append(dict(beta=beta, gamma=gamma, dt=step, peak_day=t, peak_infectious=i))
     grid = pd.DataFrame(rows)
+    grid_error = max(grid_errors)
     grid.to_csv(ROOT / "sensitivity.csv", index=False)
     heatmap(grid, "peak_day", "Time to peak infection", "Day of peak", "peak-day.png", "viridis")
     heatmap(grid, "peak_infectious", "Infectious population at peak", "Concurrent infectious people",
             "peak-size.png", "magma")
     print(checks.to_string(index=False))
     print("Reference peak:", ref_t, ref_i, "Selected step:", step)
+    print("Maximum population conservation error:", max(reference_error, grid_error))
     print("Baseline clearance:", baseline.iloc[-1].to_dict())
     print("Grid extrema:", grid[["peak_day", "peak_infectious"]].agg(["min", "max"]))
 

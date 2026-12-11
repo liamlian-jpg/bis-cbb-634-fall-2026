@@ -69,6 +69,8 @@ class Scores:
 
 
 def gradient(score, x, value):
+    # H is 1e-5 of the unit dose range: small enough for a local slope, while
+    # remaining distinguishable in the saved decimal-valued API responses.
     derivatives = []
     for axis in range(2):
         probe = x.copy()

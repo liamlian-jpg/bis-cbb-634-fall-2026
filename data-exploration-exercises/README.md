@@ -77,6 +77,8 @@ Each point is a paper. Colors identify query membership, and green diamonds iden
 
 In the interactive three-dimensional view, I described the overall outline as heart-shaped or cashew-shaped, with the two query groups largely occupying different sides. This is a visual description of a particular viewing angle, not a measured geometric property. The groups are not perfectly separate: I found Cancer-labeled papers among points from the Alzheimer's query group.
 
+The main separation is along **PC0**. In the PC0-versus-PC1 and PC0-versus-PC2 plots, the two query groups occupy different sides of the horizontal PC0 direction, while the PC1-versus-PC2 plot shows substantially more overlap. PC0 therefore carries the clearest topic-related contrast in these three views; PC1 and PC2 add variation without separating the labels as clearly. This is an observation about the plotted embedding coordinates, not evidence that PC0 represents one specific biological mechanism.
+
 PCA selects directions of maximum overall variance, not directions explicitly optimized to separate the labels. Possible explanations for mixed positions include shared biological topics, similar methods, and common terminology. For the examples inspected below, the text concerns neuronal function, brain aging, or proteins discussed across several diseases. These provide plausible textual connections, but do not establish a shared disease mechanism or explain the exact embedding coordinates. `Cancer` is a retrieval label, not a claim that every paper is primarily about cancer.
 
 ### Discussion 2: Explained variance
@@ -182,7 +184,7 @@ The trade-offs are extra files, disk I/O, and responsibility for keeping data ve
 
 ### Discussion 2: Comparison with the 2023 data
 
-I found the overall three-dimensional outlines and the arrangement of the two query groups qualitatively similar: both appeared heart-shaped from the views I inspected, with the groups largely occupying different sides. I did not identify an obvious major visual difference. The combined explained variance is also close: 28.48% for 2025 versus 27.95% for 2023, a difference of approximately **0.53 percentage points**.
+I found the overall three-dimensional outlines and the arrangement of the two query groups qualitatively similar: both appeared heart-shaped from the views I inspected, with the groups largely occupying different sides. In both years, the clearest visual separation is along **PC0**; the PC1-versus-PC2 views show more overlap. I did not identify an obvious major visual difference. The combined explained variance is also close: 28.48% for 2025 versus 27.95% for 2023, a difference of approximately **0.53 percentage points**.
 
 These observations do not establish identical distributions. The PCA models were fitted separately, so their axes are not a shared coordinate system, and the camera angle affects the visible outline. Differences in retrieval, input completeness, or preprocessing could also affect a comparison; the instructor's full 2023 acquisition procedure was not reconstructed.
 
