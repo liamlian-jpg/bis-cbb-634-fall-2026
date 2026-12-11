@@ -4,6 +4,13 @@
 **NetID:** xl758  
 **Course:** Computational Methods for Informatics
 
+## What have been Improved since Milestone II
+
+- Studio 4 now explains the practical informatics value of the PubMed pipeline and records the GitHub API request date so repository counts and star totals are clearly identified as time-specific results.
+- Studio 5 now interprets the PCA plots more precisely by identifying PC0 as the clearest separation direction and distinguishing visual overlap from biological conclusions.
+- Studio 6 now checks population conservation across the SIR reference run, step-size curves, and sensitivity grid, and clarifies threshold behavior, operational peak interpretation, RESTful API design, 3Rs, and the finite-difference step choice.
+- Across the affected READMEs, results are presented more directly with supporting evidence and explicit limitations.
+
 ## Exercises
 
 - [Studio 1 — Standards exercises](standard-exercises/README.md)
