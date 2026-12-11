@@ -13,6 +13,8 @@ Saved XML, text, CSV, and JSON files contain the October 4, 2026 results.
 
 ## Exercise 1 — PubMed
 
+From an informatics perspective, this pipeline turns semi-structured PubMed responses into validated, reusable records: it retrieves by PMID, extracts comparable abstract text, flags missing data, and records term-level results for downstream literature review or cohort construction instead of relying on manual copy-and-paste.
+
 ### Programmatic Efetch Querying & Schema Analysis
 
 [`pubmed.py`](pubmed.py) implements `get_pubmed_data(pmid)` using `requests`.
@@ -245,6 +247,8 @@ abstract record. Codex performed the execution and automated checks. The code wa
 remain responsible for understanding and explaining the submitted work.
 
 ## Exercise 2 — RESTful API
+
+**API request date:** October 4, 2026 (UTC). The repository count and star total reported below are point-in-time results from that run.
 
 ### Part 1: API Query Architecture
 
